@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>法務整理パートナー｜Professional Edition</title>
+  <style>
+    :root {
+      /* カラーパレット: 信頼感のあるネイビーと清潔なホワイト */
+      --primary: #0f172a;       /* 深いネイビー */
+      --primary-light: #334155;
+      --accent: #2563eb;        /* アクションブルー */
+      --accent-hover: #1d4ed8;
+      --bg-body: #f1f5f9;       /* 背景グレー */
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #f0fdf4;
+      --success-text: #166534;
+      --warning-bg: #fff7ed;
+      --warning-text: #9a3412;
+      
+      --radius: 12px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* ヘッダー */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .header-tags {
+      display: flex;
+      gap: 8px;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--bg-body);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    /* レイアウト */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr; /* 左:入力エリア広め / 右:プレビュー */
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    /* カード共通 */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body {
+      padding: 20px;
+    }
+
+    /* セクション見出し */
+    h3 {
+      font-size: 14px;
+      color: var(--primary-light);
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+    }
+    h3:first-child { margin-top: 0; }
+
+    /* 入力フォーム */
+    .input-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.2s;
+      outline: none;
+      background: #fff;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+    .row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .col { flex: 1; min-width: 200px; }
+
+    /* チェックリストのグリッド化（バナー風に改善） */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .check-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+    }
+    .check-item:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    /* 選択状態のデザイン */
+    .check-item.is-checked {
+      background: #eff6ff; /* 薄い青 */
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .check-item.is-checked label {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    
+    .check-item input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-item label {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      margin: 0;
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    /* 右カラム（プレビュー） */
+    .preview-sticky {
+      position: sticky;
+      top: 90px; /* ヘッダー分空ける */
+    }
+    .output-area {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 400px;
+      max-height: calc(100vh - 250px);
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      color: #334155;
+    }
+    .fee-highlight {
+      margin-top: 16px;
+      padding: 12px;
+      background: var(--warning-bg);
+      border: 1px dashed #fdba74;
+      border-radius: 8px;
+      color: var(--warning-text);
+      font-size: 13px;
+    }
+    .fee-amount {
+      font-size: 16px;
+      font-weight: 700;
+      color: #c2410c;
+    }
+
+    /* ボタン */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 99px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      font-size: 14px;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      width: 100%;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* アラート */
+    .notice-box {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid #fed7aa;
+    }
+    .icon-alert {
+      font-size: 16px;
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        法務整理パートナー
+      </h1>
+      <p>相談内容・事実関係・次の一手を、速く漏れなく整える</p>
+    </div>
+    <div class="header-tags">
+      <span class="pill">入力情報は端末内のみで処理</span>
+      <span class="pill">匿名化推奨</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  
+  <!-- 左カラム：入力・操作エリア -->
+  <main>
+    
+    <div class="notice-box">
+      <span class="icon-alert">⚠️</span>
+      <div>
+        <strong>重要：</strong>個人情報・機微情報は入力前に匿名化してください。本ツールは法的判断を代替しません。費用はあくまで概算目安です。
+      </div>
+    </div>
+
+    <!-- 1. 相談情報 -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">1. 相談内容とゴール</h2>
+      </div>
+      <div class="card-body">
+        <label>相談メモ（匿名化して入力）</label>
+        <textarea id="freeText" placeholder="例：A社（依頼者）とB社（相手方）。2025/12/xxに納品遅延が発生。契約書はあるがメールでのやり取りが主。損害賠償か減額交渉か迷っている。今月中に方向性を決めたい。"></textarea>
+        
+        <div class="row" style="margin-top: 16px;">
+          <div class="col">
+            <label>希望ゴール</label>
+            <input id="clientGoal" type="text" placeholder="例：支払い確保、合意で早期解決、関係維持 など">
+          </div>
+          <div class="col">
+            <label>期限・期日</label>
+            <input id="deadline" type="text" placeholder="例：2/20まで、次回期日3/5 など">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 思考整理チェック -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">2. 思考・事実の整理</h2>
+      </div>
+      <div class="card-body">
+        <h3>STEP 1｜相談の状況</h3>
+        <div class="checklist-grid" id="checklist1"></div>
+
+        <h3>STEP 2｜事実整理の観点</h3>
+        <div class="checklist-grid" id="checklist2"></div>
+
+        <h3>STEP 3｜判例・法令の当たり付け</h3>
+        <div class="checklist-grid" id="checklist3"></div>
+      </div>
+    </section>
+
+    <!-- 3. 方針と費用 -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">3. 方針と費用シミュレーション</h2>
+      </div>
+      <div class="card-body">
+        <div class="input-group">
+          <label>方針の方向性</label>
+          <select id="policy">
+            <option value="まずは書面（内容証明）で通知し、相手方の反応を見て次手を決める">まずは書面（内容証明）</option>
+            <option value="交渉（任意）を優先し、合意形成を狙う">交渉を優先</option>
+            <option value="調停を検討し、整理と合意の場を作る">調停を検討</option>
+            <option value="訴訟も視野に入れ、主張立証の組み立てを行う">訴訟も視野</option>
+            <option value="継続相談（顧問/定期）として、段階的に整理と意思決定を進める">継続相談（顧問/定期）</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>相談カテゴリ</label>
+            <select id="category">
+              <option value="consult">法律相談（単発）</option>
+              <option value="contract">契約書チェック/作成</option>
+              <option value="letter">内容証明</option>
+              <option value="negotiation">交渉代理</option>
+              <option value="mediation">調停</option>
+              <option value="litigation">訴訟</option>
+              <option value="retainer">顧問契約</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>難易度</label>
+            <select id="difficulty">
+              <option value="low">低（資料少/争点少）</option>
+              <option value="mid" selected>中</option>
+              <option value="high">高（資料多/争点多/緊急）</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+           <div class="col">
+            <label>緊急度</label>
+            <select id="urgency">
+              <option value="normal" selected>通常</option>
+              <option value="rush">急ぎ（短納期）</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>適用料金表</label>
+            <select id="feeTable">
+              <option value="standard" selected>標準（一般）</option>
+              <option value="retainer">顧問先（割引適用）</option>
+              <option value="partner">紹介・提携（特別レート）</option>
+              <option value="high_class">企業法務・高難度</option>
+              <option value="light">市民法務・ライトプラン</option>
+            </select>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+
+    <div style="text-align: center; margin-bottom: 40px;">
+      <button class="btn btn-secondary" id="resetBtn">すべての入力をリセット</button>
+    </div>
+
+  </main>
+
+  <!-- 右カラム：プレビューエリア（Sticky） -->
+  <aside class="preview-sticky">
+    <div class="card" style="border-color: var(--accent); box-shadow: var(--shadow-lg);">
+      <div class="card-header" style="background: var(--accent); color: white;">
+        <h2 class="card-title" style="color: white; font-size: 15px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          整理レポート
+        </h2>
+        <span style="font-size:11px; opacity:0.9;">自動生成</span>
+      </div>
+      <div class="card-body">
+        
+        <div class="actions">
+          <button class="btn btn-secondary" id="copyBtn" style="flex:1;">全文コピー</button>
+          <button class="btn btn-secondary" id="copyFeeBtn" style="flex:1;">費用のみ</button>
+        </div>
+
+        <div id="output" class="output-area" aria-label="generated output"></div>
+
+        <div id="feePreview" class="fee-highlight">
+          <!-- JSで描画 -->
+        </div>
+
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" id="generateBtn">
+            情報を更新して生成
+          </button>
+        </div>
+        <p style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:8px;">
+          ※ 左側の入力を変更したらボタンを押してください
+        </p>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  // --- データ定義 ---
+  const step1Items = [
+    { id: 's1_1', text: '相談内容を短時間で要点整理したい' },
+    { id: 's1_2', text: '相談記録（面談メモ）の型を整えたい' },
+    { id: 's1_3', text: '証拠やPDFの要約が重い' },
+    { id: 's1_4', text: '期日・期限・ToDoを抜けなく管理したい' },
+    { id: 's1_5', text: '依頼者説明用に、方針と選択肢を整理したい' },
+    { id: 's1_6', text: '費用説明（目安レンジ）までスムーズにしたい' }
+  ];
+  const step2Items = [
+    { id: 's2_1', text: '時系列（事実経過表）を作り、抜け漏れを減らしたい' },
+    { id: 's2_2', text: '関係者・立場・利害を整理したい' },
+    { id: 's2_3', text: '争点候補を洗い出したい' },
+    { id: 's2_4', text: '証拠一覧（何がある/何が足りない）を整理したい' }
+  ];
+  const step3Items = [
+    { id: 's3_1', text: '類似判例の有無を確認したい（当たり付け）' },
+    { id: 's3_2', text: '法令・ガイドライン・通達を確認したい' },
+    { id: 's3_3', text: '要件事実の観点で、主張の骨子を組みたい' },
+    { id: 's3_4', text: '立証方針（証拠の強弱）を整理したい' }
+  ];
+
+  // 料金テーブル（5パターンに拡張）
+  const feeTables = {
+    standard: {
+      label: '標準（一般）',
+      items: {
+        consult:     { kind: '定額/時間', base: { min:  5000, max: 20000 }, note: '初回相談/時間課金の目安' },
+        contract:    { kind: '定額',       base: { min: 30000, max:120000 }, note: '契約書チェック/作成の目安' },
+        letter:      { kind: '定額',       base: { min: 30000, max: 80000 }, note: '内容証明作成・発送の目安' },
+        negotiation: { kind: '着手+報酬',  base: { min: 150000, max:400000 }, note: '交渉代理（着手金目安）' },
+        mediation:   { kind: '着手+報酬',  base: { min: 200000, max:500000 }, note: '調停（着手金目安）' },
+        litigation:  { kind: '着手+報酬',  base: { min: 300000, max:800000 }, note: '訴訟（着手金目安）' },
+        retainer:    { kind: '月額',       base: { min: 30000, max:150000 }, note: '顧問（月額）の目安' }
+      }
+    },
+    retainer: {
+      label: '顧問先（割引適用）',
+      items: {
+        consult:     { kind: '定額/時間', base: { min:  0, max: 10000 }, note: '顧問範囲内を想定' },
+        contract:    { kind: '定額',       base: { min: 20000, max: 90000 }, note: '顧問割引を想定' },
+        letter:      { kind: '定額',       base: { min: 20000, max: 60000 }, note: '顧問割引を想定' },
+        negotiation: { kind: '着手+報酬',  base: { min: 120000, max:350000 }, note: '顧問割引を想定' },
+        mediation:   { kind: '着手+報酬',  base: { min: 160000, max:450000 }, note: '顧問割引を想定' },
+        litigation:  { kind: '着手+報酬',  base: { min: 240000, max:700000 }, note: '顧問割引を想定' },
+        retainer:    { kind: '月額',       base: { min: 30000, max:150000 }, note: '顧問（月額）の目安' }
+      }
+    },
+    partner: {
+      label: '紹介・提携（特別レート）',
+      items: {
+        consult:     { kind: '定額/時間', base: { min:  3000, max: 15000 }, note: '紹介者経由の特別レート' },
+        contract:    { kind: '定額',       base: { min: 25000, max:100000 }, note: '提携先特別価格' },
+        letter:      { kind: '定額',       base: { min: 25000, max: 70000 }, note: '提携先特別価格' },
+        negotiation: { kind: '着手+報酬',  base: { min: 130000, max:380000 }, note: '紹介割引考慮' },
+        mediation:   { kind: '着手+報酬',  base: { min: 180000, max:480000 }, note: '紹介割引考慮' },
+        litigation:  { kind: '着手+報酬',  base: { min: 280000, max:750000 }, note: '紹介割引考慮' },
+        retainer:    { kind: '月額',       base: { min: 30000, max:150000 }, note: '顧問（月額）の目安' }
+      }
+    },
+    high_class: {
+      label: '企業法務・高難度',
+      items: {
+        consult:     { kind: '定額/時間', base: { min: 15000, max: 50000 }, note: '高難度/英語/専門分野' },
+        contract:    { kind: '定額',       base: { min: 50000, max:300000 }, note: '複雑な契約・知財等' },
+        letter:      { kind: '定額',       base: { min: 50000, max:150000 }, note: '戦略的書面作成' },
+        negotiation: { kind: '着手+報酬',  base: { min: 300000, max:800000 }, note: '企業間紛争・大型案件' },
+        mediation:   { kind: '着手+報酬',  base: { min: 400000, max:900000 }, note: '複雑な調停手続' },
+        litigation:  { kind: '着手+報酬',  base: { min: 500000, max:1500000 }, note: '大規模訴訟対応' },
+        retainer:    { kind: '月額',       base: { min: 50000, max:300000 }, note: '企業顧問標準' }
+      }
+    },
+    light: {
+      label: '市民法務・ライトプラン',
+      items: {
+        consult:     { kind: '定額/時間', base: { min:  3000, max:  5000 }, note: '法テラス・市民相談準拠' },
+        contract:    { kind: '定額',       base: { min: 10000, max: 30000 }, note: '簡易な定型契約のみ' },
+        letter:      { kind: '定額',       base: { min: 15000, max: 30000 }, note: '定型的な通知書のみ' },
+        negotiation: { kind: '着手+報酬',  base: { min: 50000, max:150000 }, note: '少額案件限定プラン' },
+        mediation:   { kind: '着手+報酬',  base: { min: 80000, max:200000 }, note: '簡易調停サポート' },
+        litigation:  { kind: '着手+報酬',  base: { min: 100000, max:300000 }, note: '本人訴訟支援等' },
+        retainer:    { kind: '月額',       base: { min:  5000, max: 20000 }, note: '個人向けホームロイヤー' }
+      }
+    }
+  };
+
+  const difficultyCoef = { low: 0.9, mid: 1.0, high: 1.25 };
+  const urgencyCoef = { normal: 1.0, rush: 1.2 };
+
+  const categoryLabel = {
+    consult: '法律相談（単発）',
+    contract: '契約書チェック/作成',
+    letter: '内容証明',
+    negotiation: '交渉代理',
+    mediation: '調停',
+    litigation: '訴訟',
+    retainer: '顧問契約'
+  };
+
+  // --- ユーティリティ関数 ---
+  function yen(n){ return n.toLocaleString('ja-JP') + '円'; }
+  function roundTo1000(n){ return Math.round(n / 1000) * 1000; }
+  function nowStr(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    return `${y}/${m}/${day}`;
+  }
+
+  // --- 計算・生成ロジック ---
+  function calcFeeRange(){
+    const cat = document.getElementById('category').value;
+    const dif = document.getElementById('difficulty').value;
+    const urg = document.getElementById('urgency').value;
+    const tableKey = document.getElementById('feeTable').value;
+
+    const table = feeTables[tableKey];
+    const base = table.items[cat].base;
+    const coef = (difficultyCoef[dif] ?? 1) * (urgencyCoef[urg] ?? 1);
+
+    const min = roundTo1000(base.min * coef);
+    const max = roundTo1000(base.max * coef);
+
+    return {
+      tableLabel: table.label,
+      kind: table.items[cat].kind,
+      note: table.items[cat].note,
+      category: categoryLabel[cat],
+      difLabel: (dif==='low'?'低':dif==='mid'?'中':'高'),
+      urgLabel: (urg==='normal'?'通常':'急ぎ'),
+      min, max
+    };
+  }
+
+  function renderChecklist(containerId, items){
+    const el = document.getElementById(containerId);
+    el.innerHTML = '';
+    items.forEach(it=>{
+      const row = document.createElement('div');
+      row.className = 'check-item';
+      // IDを一意にするために containerId をプレフィックスにする
+      const uniqueId = containerId + '_' + it.id;
+      
+      row.innerHTML = `
+        <input type="checkbox" id="${uniqueId}" data-original-id="${it.id}">
+        <label for="${uniqueId}">${it.text}</label>
+      `;
+      
+      const checkbox = row.querySelector('input');
+
+      // クリックでスタイルをトグル
+      // inputのchangeイベントで制御するのが確実
+      checkbox.addEventListener('change', (e) => {
+        if(checkbox.checked) {
+          row.classList.add('is-checked');
+        } else {
+          row.classList.remove('is-checked');
+        }
+      });
+
+      // 行全体クリックでチェックボックスを反応させる
+      row.addEventListener('click', (e) => {
+        // input自体をクリックした場合は重複反応を防ぐ
+        if(e.target.tagName === 'INPUT' || e.target.tagName === 'LABEL') return;
+        checkbox.checked = !checkbox.checked;
+        checkbox.dispatchEvent(new Event('change'));
+      });
+
+      el.appendChild(row);
+    });
+  }
+
+  function getCheckedText(containerId, items){
+    const checked = [];
+    const container = document.getElementById(containerId);
+    const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+    
+    checkboxes.forEach(cb => {
+      if(cb.checked){
+        const originalId = cb.getAttribute('data-original-id');
+        const item = items.find(i => i.id === originalId);
+        if(item) checked.push(item.text);
+      }
+    });
+    return checked;
+  }
+
+  function buildReport(){
+    const memo = document.getElementById('freeText').value.trim();
+    const goal = document.getElementById('clientGoal').value.trim();
+    const deadline = document.getElementById('deadline').value.trim();
+    const policy = document.getElementById('policy').value;
+
+    const s1 = getCheckedText('checklist1', step1Items);
+    const s2 = getCheckedText('checklist2', step2Items);
+    const s3 = getCheckedText('checklist3', step3Items);
+
+    const fee = calcFeeRange();
+
+    const todoBase = [
+      '依頼者の希望ゴールを確定（何をもって成功とするか）',
+      '事実経過（いつ・誰が・何を）を時系列で確定',
+      '証拠一覧を作成（あるもの/足りないもの）',
+      '争点候補を洗い出し、優先順位を付ける',
+      '方針案ごとのメリット・デメリットを整理',
+      '費用が変動する条件（資料量、争点数、期日回数、緊急性）を確認'
+    ];
+
+    const feeBlock =
+`【費用目安（概算）】
+・種別：${fee.category} / ${fee.tableLabel}
+・条件：難易度[${fee.difLabel}] / 緊急度[${fee.urgLabel}]
+・目安：${yen(fee.min)} 〜 ${yen(fee.max)}
+　※${fee.kind}の目安です。
+　※${fee.note}
+・実費：印紙、郵券、謄写、交通費等は別途発生の可能性
+・変動要因：資料量、争点数、期日回数、相手方対応、緊急対応、調査範囲
+・確定要件：証拠一覧、希望ゴール、期限、相手方情報、想定手続`;
+
+    const report =
+`法務整理レポート（${nowStr()}）
+注意：個人情報は匿名化前提。最終確認は必ず人が行う。本ツールは法的判断を代替しない。
+
+■1. 相談概要
+${memo ? memo : '（未入力）'}
+
+■2. 整理の観点
+${[...s1, ...s2, ...s3].length ? '・' + [...s1, ...s2, ...s3].join('\n・') : '（未選択）'}
+
+■3. ゴール・期限
+・希望ゴール：${goal ? goal : '（未入力）'}
+・期限・期日：${deadline ? deadline : '（未入力）'}
+
+■4. 方針案（叩き台）
+・方針：${policy}
+・次アクション（ToDo）
+${'・' + todoBase.join('\n・')}
+
+■5. 依頼者説明用メモ
+・いま整理すべきこと：事実経過、証拠、争点、期限
+・選択肢：書面通知、交渉、調停、訴訟、継続相談
+・見通しの前提：証拠の強弱と相手方の反応で変動
+
+■6. ${feeBlock}
+
+----
+※ 匿名化チェック：氏名/会社名/住所/連絡先/口座/固有番号は一般名詞へ置換済みか確認`;
+
+    return { report, feeBlock, fee };
+  }
+
+  function updateView(){
+    const { report, fee } = buildReport();
+    document.getElementById('output').textContent = report;
+    
+    // 費用プレビューの更新
+    document.getElementById('feePreview').innerHTML = `
+      <div style="font-size:12px; font-weight:600;">${fee.category} (${fee.tableLabel})</div>
+      <div class="fee-amount">${yen(fee.min)} 〜 ${yen(fee.max)}</div>
+      <div style="font-size:11px; margin-top:4px;">${fee.note}</div>
+    `;
+  }
+
+  // --- 初期化とイベント ---
+  renderChecklist('checklist1', step1Items);
+  renderChecklist('checklist2', step2Items);
+  renderChecklist('checklist3', step3Items);
+  
+  // 初回生成
+  updateView();
+
+  // イベントリスナー
+  document.getElementById('generateBtn').addEventListener('click', updateView);
+
+  // 各種設定変更時にプレビューを更新するかどうかは、
+  // 「ボタンを押して生成」というUXを重視する場合は自動更新しない方が良いが、
+  // 費用プレビューだけはリアルタイムで見たい要望に応えるため、ここでは「Generate」ボタンで一括更新とする。
+  // ただし、費用選択だけは即時反映させるとUXが良い。
+  ['category','difficulty','urgency','feeTable'].forEach(id=>{
+    document.getElementById(id).addEventListener('change', ()=>{
+      const { fee } = buildReport();
+      // 費用プレビュー欄だけ更新
+       document.getElementById('feePreview').innerHTML = `
+        <div style="font-size:12px; font-weight:600;">${fee.category} (${fee.tableLabel})</div>
+        <div class="fee-amount">${yen(fee.min)} 〜 ${yen(fee.max)}</div>
+        <div style="font-size:11px; margin-top:4px;">${fee.note}</div>
+      `;
+    });
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', async ()=>{
+    const text = document.getElementById('output').textContent;
+    await navigator.clipboard.writeText(text);
+    const btn = document.getElementById('copyBtn');
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(()=> btn.textContent = original, 2000);
+  });
+
+  document.getElementById('copyFeeBtn').addEventListener('click', async ()=>{
+    const { feeBlock } = buildReport();
+    await navigator.clipboard.writeText(feeBlock);
+    const btn = document.getElementById('copyFeeBtn');
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(()=> btn.textContent = original, 2000);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', ()=>{
+    if(!confirm('入力内容をすべてリセットしますか？')) return;
+    
+    // チェック解除
+    document.querySelectorAll('.check-item').forEach(row => {
+        row.classList.remove('is-checked');
+        row.querySelector('input').checked = false;
+    });
+    
+    // 入力初期化
+    document.getElementById('freeText').value = '';
+    document.getElementById('clientGoal').value = '';
+    document.getElementById('deadline').value = '';
+    document.getElementById('policy').selectedIndex = 0;
+    document.getElementById('category').selectedIndex = 0;
+    document.getElementById('difficulty').value = 'mid';
+    document.getElementById('urgency').value = 'normal';
+    document.getElementById('feeTable').value = 'standard';
+    
+    updateView();
+  });
+
+</script>
+</body>
+</html>
